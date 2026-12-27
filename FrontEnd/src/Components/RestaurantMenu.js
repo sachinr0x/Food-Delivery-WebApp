@@ -7,7 +7,19 @@ import { useState } from "react";
 
 const RestaurantMenu = () => {
   const { resId } = useParams();
+  return <RestaurantMenuContent key={resId} resId={resId} />;
+};
+
+const RestaurantMenuContent = ({ resId }) => {
   const [showIndex, setShowIndex] = useState(0);
+  const [quantities, setQuantities] = useState({});
+
+  const changeQuantity = (dishId, amount) => {
+    setQuantities((current) => ({
+      ...current,
+      [dishId]: Math.max(0, (current[dishId] ?? 0) + amount),
+    }));
+  };
 
   const resInfo = useRestaurantMenu(resId);
   console.log(resInfo);
@@ -48,12 +60,14 @@ const RestaurantMenu = () => {
         resName={restaurantInfo?.name ?? "Restaurant"}
         costForTwo={restaurantInfo?.costForTwoMessage}
       />
-      {categories.map((category, index) => ( 
+      {categories.map((category, index) => (
         <CategoryItems
           key={category.categoryId ?? category.title}
           category={category}
           showItems={index === showIndex}
           setShowIndex={() => setShowIndex(index === showIndex ? -1 : index)}
+          quantities={quantities}
+          changeQuantity={changeQuantity}
         />
       ))}
     </div>
