@@ -8,6 +8,11 @@ import AboutUs from "./Components/AboutUs";
 import RestaurantMenu from "./Components/RestaurantMenu";
 import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
 import Shimmer from "./Components/Shimmer"
+import {lazy, Suspense} from "react";
+import { Provider } from "react-redux";
+import appStore from "./utils/AppStore";
+
+const Grocery = lazy(() => import("./Components/Grocery"));
 
 const App = () => (
   <div className="parent-container">
@@ -39,6 +44,12 @@ const router = createBrowserRouter([
         element: <RestaurantMenu />
       },
       {
+        path: "/grocery",
+        element: <Suspense fallback = {<Shimmer />}>
+           <Grocery />
+           </Suspense>
+      },
+      {
         path: "/shimmer",
         element: <Shimmer />
       }
@@ -47,4 +58,8 @@ const router = createBrowserRouter([
   }
 ]);
 const root = ReactDOM.createRoot(document.getElementById("root")); 
-root.render(<RouterProvider router={router} />);
+root.render(
+  <Provider store={appStore}>
+    <RouterProvider router={router} />
+  </Provider>
+);
